@@ -9,8 +9,6 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-
-// Website files
 app.use(express.static(__dirname));
 
 const client = process.env.OPENAI_API_KEY
@@ -29,11 +27,12 @@ app.get("/api/status", (req, res) => {
   res.json({
     app: "Help-Me-Ai",
     server: "online",
-    aiConfigured: Boolean(client)
+    aiConfigured: Boolean(client),
+    voiceSupported: true
   });
 });
 
-// AI Chat
+// AI Chat API
 app.post("/api/chat", async (req, res) => {
   try {
     const message = req.body?.message;
@@ -44,9 +43,15 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    if (message.length > 10000) {
+      return res.status(400).json({
+        error: "आपका संदेश बहुत लंबा है।"
+      });
+    }
+
     if (!client) {
       return res.status(503).json({
-        error: "AI API सेट नहीं है।"
+        error: "AI API Key सेट नहीं है।"
       });
     }
 
@@ -69,8 +74,9 @@ app.post("/api/chat", async (req, res) => {
 
   } catch (error) {
     console.error("AI Error:", error);
+
     res.status(500).json({
-      error: "AI जवाब नहीं दे पाया। Render Logs देखें।"
+      error: "AI जवाब नहीं दे पाया। कृपया Render Logs देखें।"
     });
   }
 });
