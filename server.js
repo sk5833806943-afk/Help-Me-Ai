@@ -2,7 +2,6 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-const OpenAI = require("openai");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,9 +9,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
-const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
+// Gemini API Key
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 // वेबसाइट का मुख्य पेज
 app.get("/", (req, res) => {
@@ -24,40 +22,58 @@ app.get("/api/status", (req, res) => {
   res.json({
     app: "Help-Me-Ai",
     server: "online",
-    aiConfigured: Boolean(client)
+    aiConfigured: Boolean(GEMINI_API_KEY),
+    aiProvider: "Google Gemini"
   });
 });
 
-// AI चैट
+// Gemini AI चैट
 app.post("/api/chat", async (req, res) => {
   try {
     const message = req.body?.message;
 
     if (!message || typeof message !== "string") {
-      return res.status(400).json({ error: "अपना सवाल लिखें।" });
-    }
-
-    if (!client) {
-      return res.status(503).json({
-        error: "OPENAI_API_KEY सेट नहीं है।"
+      return res.status(400).json({
+        error: "अपना सवाल लिखें।"
       });
     }
 
-    const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.5",
-      instructions: "You are Help-Me-Ai. Answer clearly in the user's language.",
-      input: message
+    if (!GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: "GEMINI_API_KEY सेट नहीं है।"
+      });
+    }
+
+    // Gemini SDK
+    const { GoogleGenAI } = await import("@google/genai");
+
+    const ai = new GoogleGenAI({
+      apiKey: GEMINI_API_KEY
     });
 
-    res.json({ reply: response.output_text });
+    const response = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      contents: message,
+      config: {
+        systemInstruction:
+          "You are Help-Me-Ai. Answer clearly, helpfully and in the user's language."
+      }
+    });
+
+    res.json({
+      reply: response.text || "माफ कीजिए, कोई जवाब नहीं मिला।"
+    });
+
   } catch (error) {
-    console.error("AI Error:", error);
+    console.error("Gemini AI Error:", error);
+
     res.status(500).json({
-      error: "AI जवाब नहीं दे पाया। Render Logs देखें।"
+      error: "Gemini AI जवाब नहीं दे पाया। Render Logs देखें।"
     });
   }
 });
 
+// सर्वर चालू करें
 app.listen(PORT, () => {
   console.log("Help-Me-Ai running on port " + PORT);
 });
