@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10172a">
-<title>Help-Me-Ai Voice Assistant</title>
+<title>Help-Me-Ai</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -19,15 +19,16 @@ body {
 
 header {
   text-align: center;
-  padding: 22px;
+  padding: 20px;
   background: #17233c;
 }
 
-header h1 { color: #52c8ff; }
+header h1 { color: #52c8ff; margin: 5px; }
 
 #status {
   color: #9ee6b0;
   font-size: 13px;
+  margin-top: 8px;
 }
 
 .container {
@@ -90,23 +91,22 @@ button {
   font-size: 15px;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .send { background: #1689ef; color: white; }
 
-.voice {
+.voice, .stop {
   width: 100%;
-  margin-top: 13px;
-  padding: 17px;
-  background: #00a878;
+  margin-top: 12px;
+  padding: 16px;
   color: white;
-  font-size: 18px;
 }
 
-.stop {
-  width: 100%;
-  margin-top: 9px;
-  background: #bd3e50;
-  color: white;
-}
+.voice { background: #00a878; }
+.stop { background: #bd3e50; }
 
 .options {
   display: flex;
@@ -125,6 +125,7 @@ button {
   margin-top: 13px;
   color: #a8dfff;
   min-height: 22px;
+  overflow-wrap: anywhere;
 }
 
 footer {
@@ -132,6 +133,7 @@ footer {
   padding: 20px;
   color: #8795aa;
 }
+
 </style>
 </head>
 
@@ -152,7 +154,7 @@ footer {
   </div>
 
   <div class="controls">
-    <input id="message" placeholder="अपना सवाल लिखें..." />
+    <input id="message" placeholder="अपना सवाल लिखें..." autocomplete="off">
     <button class="send" id="sendBtn">Send</button>
   </div>
 
@@ -206,10 +208,14 @@ async function checkServer() {
     const response = await fetch("/api/status");
     const data = await response.json();
 
+    if (!response.ok) {
+      throw new Error("Server status error");
+    }
+
     statusText.textContent =
       data.server === "online" && data.aiConfigured
-      ? "🟢 Server Online | AI Ready"
-      : "🟡 Server Online | AI Not Configured";
+      ? "🟢 Server Online | Gemini AI Ready"
+      : "🟡 Server Online | Gemini API Key Missing";
 
   } catch (error) {
     statusText.textContent = "🔴 Server Connection Error";
@@ -239,7 +245,12 @@ async function sendMessage(text) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI जवाब नहीं दे पाया।");
+      const detail = data.details || data.error || "Unknown server error";
+      throw new Error(detail);
+    }
+
+    if (!data.reply) {
+      throw new Error("Gemini से खाली जवाब मिला।");
     }
 
     lastReply = data.reply;
@@ -247,7 +258,15 @@ async function sendMessage(text) {
     speak(lastReply);
 
   } catch (error) {
-    addMessage("Error: " + error.message, "ai");
+    console.error("Chat Error:", error);
+
+    addMessage(
+      "❌ Error: " + error.message,
+      "ai"
+    );
+
+    voiceStatus.textContent = "AI जवाब नहीं दे पाया।";
+
   } finally {
     sendBtn.disabled = false;
     sendBtn.textContent = "Send";
@@ -308,8 +327,7 @@ if (SpeechRecognition) {
   };
 
   recognition.onresult = event => {
-    const transcript =
-      event.results[0][0].transcript;
+    const transcript = event.results[0][0].transcript;
 
     input.value = transcript;
     voiceStatus.textContent = "आपने कहा: " + transcript;
@@ -342,7 +360,9 @@ voiceBtn.addEventListener("click", () => {
     return;
   }
 
-  speechSynthesis?.cancel();
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
 
   try {
     recognition.start();
@@ -379,6 +399,8 @@ clearBtn.addEventListener("click", () => {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   }
+
+  addMessage("चैट साफ हो गई। नया सवाल पूछिए।", "ai");
 });
 
 checkServer();
