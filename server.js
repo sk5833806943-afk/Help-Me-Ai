@@ -1,76 +1,87 @@
 
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const OpenAI = require("openai");
 
 const app = express();
-
-app.use(cors());
-app.use(express.json({ limit: "20kb" }));
-
 const PORT = process.env.PORT || 3000;
 
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(__dirname));
+
 const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  ? new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    })
   : null;
 
+// Home page
 app.get("/", (req, res) => {
-  res.send("Help-Me-Ai Server is running!");
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Server status
 app.get("/api/status", (req, res) => {
   res.json({
     app: "Help-Me-Ai",
     server: "online",
-    aiConfigured: Boolean(client)
+    aiConfigured: Boolean(client),
+    voiceSupported: true
   });
 });
 
+// AI Chat API
 app.post("/api/chat", async (req, res) => {
   try {
-    const question = req.body.message;
+    const message = req.body?.message;
 
-    if (!question || typeof question !== "string") {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
-        error: "अपना सवाल लिखें।"
+        error: "कृपया अपना सवाल लिखें।"
       });
     }
 
-    if (question.length > 4000) {
+    if (message.length > 10000) {
       return res.status(400).json({
-        error: "सवाल बहुत लंबा है।"
+        error: "आपका संदेश बहुत लंबा है।"
       });
     }
 
     if (!client) {
       return res.status(503).json({
-        error: "AI सर्वर की API सेटिंग अभी पूरी नहीं हुई है।"
+        error: "AI API Key सेट नहीं है।"
       });
     }
 
     const response = await client.responses.create({
       model: process.env.OPENAI_MODEL || "gpt-5.5",
       instructions:
-        "You are Help-Me-Ai, a friendly educational assistant. " +
-        "Help students learn, understand coding, study and build projects. " +
-        "Answer in the language used by the student. " +
-        "Explain things clearly and step by step.",
-      input: question
+        "You are Help-Me-Ai, a helpful educational assistant. Answer clearly in the user's language.",
+      input: message.trim()
     });
 
-    res.json({
-      reply: response.output_text
-    });
+    const reply = response.output_text;
+
+    if (!reply) {
+      return res.status(500).json({
+        error: "AI से खाली जवाब मिला।"
+      });
+    }
+
+    res.json({ reply });
 
   } catch (error) {
-    console.error("AI Error:", error.message);
+    console.error("AI Error:", error);
 
     res.status(500).json({
-      error: "अभी AI जवाब नहीं दे पा रहा है। कृपया दोबारा कोशिश करें।"
+      error: "AI जवाब नहीं दे पाया। कृपया Render Logs देखें।"
     });
   }
 });
 
+// Start server
 app.listen(PORT, () => {
-  console.log("Help-Me-Ai server running on port " + PORT);
+  console.log("Help-Me-Ai running on port " + PORT);
 });
