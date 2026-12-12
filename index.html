@@ -4,265 +4,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>Help-Me-Ai</title>
+<meta name="theme-color" content="#10172a">
+<title>Help-Me-Ai Voice Assistant</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0b1220;color:#fff;
- font-family:Arial,sans-serif;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: white;
 }
-header{
- padding:18px;background:#111e32;
- display:flex;align-items:center;justify-content:space-between;
- border-bottom:1px solid #293b55;
+
+header {
+  text-align: center;
+  padding: 22px;
+  background: #17233c;
 }
-.logo{font-size:23px;font-weight:bold;color:#38e0a5}
-.logo span{color:white}
-button{cursor:pointer}
-.menu{
- background:#20334d;color:white;border:0;
- padding:10px 14px;border-radius:10px;
+
+header h1 { color: #52c8ff; }
+
+#status {
+  color: #9ee6b0;
+  font-size: 13px;
 }
-.container{max-width:900px;margin:auto;padding:20px}
-.welcome{text-align:center;padding:28px 10px}
-.welcome h1{font-size:32px}
-.welcome h1 span{color:#38e0a5}
-.welcome p{color:#a9bad0;line-height:1.6}
-.cards{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:13px;margin-top:25px;
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  padding: 15px;
 }
-.card{
- background:#17263c;border:1px solid #30445f;
- padding:20px 14px;border-radius:16px;
- color:white;text-align:left;min-height:130px;
+
+#chat {
+  height: 52vh;
+  min-height: 280px;
+  overflow-y: auto;
+  padding: 15px;
+  background: #131c31;
+  border-radius: 15px;
 }
-.card:active{transform:scale(.97)}
-.card .emoji{font-size:29px}
-.card h3{margin:12px 0 7px}
-.card p{font-size:12px;color:#a9bad0;line-height:1.5}
-.chat{
- display:none;margin-top:20px;
- padding-bottom:15px;
+
+.message {
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.chat.show{display:block}
-.message{
- margin:14px 0;display:flex;
+
+.user {
+  background: #17538c;
+  margin-left: 25px;
 }
-.message.user{justify-content:flex-end}
-.bubble{
- max-width:85%;padding:13px 15px;
- background:#1c304b;border-radius:15px;
- line-height:1.6;white-space:pre-wrap;
- overflow-wrap:anywhere;
+
+.ai {
+  background: #293650;
+  margin-right: 25px;
 }
-.user .bubble{background:#087c60}
-.composer{
- position:sticky;bottom:0;
- background:#101b2d;padding:12px;
- border-top:1px solid #30445f;
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
 }
-.inputbox{
- max-width:900px;margin:auto;
- display:flex;gap:8px;
- background:#1b2b42;border:1px solid #3b526e;
- padding:8px;border-radius:15px;
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #405371;
+  background: #17243c;
+  color: white;
+  font-size: 16px;
 }
-textarea{
- flex:1;resize:none;background:transparent;
- border:0;outline:0;color:white;
- padding:10px;min-width:0;font-size:15px;
+
+button {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
 }
-.send{
- background:#38e0a5;color:#062318;
- border:0;border-radius:12px;
- padding:0 17px;font-size:20px;font-weight:bold;
+
+.send { background: #1689ef; color: white; }
+
+.voice {
+  width: 100%;
+  margin-top: 13px;
+  padding: 17px;
+  background: #00a878;
+  color: white;
+  font-size: 18px;
 }
-.small{text-align:center;color:#8da1bb;font-size:11px;margin:9px}
-.section-title{color:#a9bad0;font-size:13px;margin-top:28px}
-.sidebar{
- display:none;position:fixed;inset:0 auto 0 0;
- width:270px;background:#101e33;
- padding:20px;z-index:10;
- box-shadow:0 0 0 100vw #0008;
+
+.stop {
+  width: 100%;
+  margin-top: 9px;
+  background: #bd3e50;
+  color: white;
 }
-.sidebar.open{display:block}
-.sidebar button{
- display:block;width:100%;padding:14px;
- margin:8px 0;text-align:left;
- color:white;background:#1b2b42;
- border:0;border-radius:10px;
+
+.options {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
 }
-.close{background:#a83e4a!important}
-#language{background:#20334d;color:white;border:0;padding:9px;border-radius:9px}
-@media(max-width:480px){
- .container{padding:14px}
- .welcome h1{font-size:27px}
- .card{padding:14px 11px}
- .cards{gap:9px}
+
+.options button {
+  flex: 1;
+  background: #263957;
+  color: white;
+}
+
+#voiceStatus {
+  text-align: center;
+  margin-top: 13px;
+  color: #a8dfff;
+  min-height: 22px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #8795aa;
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <button class="menu" onclick="openMenu()">☰</button>
- <div class="logo">Help-<span>Me-Ai</span> ✨</div>
- <select id="language" onchange="changeLanguage()">
-  <option value="hi">हिंदी</option>
-  <option value="en">English</option>
- </select>
+  <h1>🤖 Help-Me-Ai</h1>
+  <div id="status">Server connecting...</div>
 </header>
 
-<div class="sidebar" id="sidebar">
- <h2 class="logo">Help-Me-Ai</h2>
- <button onclick="newChat()">＋ नई चैट</button>
- <button onclick="quick('मुझे पढ़ाई में मदद करो')">📚 Study Assistant</button>
- <button onclick="quick('मुझे एक ऐप बनाने में मदद करो')">🛠 Project Maker</button>
- <button onclick="quick('मुझे HTML CSS JavaScript सिखाओ')">💻 Coding Help</button>
- <button onclick="quick('मुझे भाषा अनुवाद में मदद करो')">🌐 Translator</button>
- <button onclick="newChat()">🗑 Clear Chat</button>
- <button class="close" onclick="closeMenu()">बंद करें ✕</button>
-</div>
+<div class="container">
 
-<main class="container">
- <section class="welcome" id="welcome">
-  <div style="font-size:45px">🤖</div>
-  <h1>नमस्ते! मैं <span>Help-Me-Ai</span> हूँ</h1>
-  <p>आपका अपना स्मार्ट AI असिस्टेंट।<br>
-  पढ़ाई करें, प्रोजेक्ट बनाएं और कोडिंग सीखें।</p>
- </section>
-
- <div id="cards">
-  <div class="section-title">आप क्या करना चाहते हैं?</div>
-  <div class="cards">
-   <button class="card" onclick="quick('मुझे पढ़ाई में मदद करो')">
-    <div class="emoji">📚</div>
-    <h3>Study Assistant</h3>
-    <p>किसी भी विषय को आसान भाषा में सीखें।</p>
-   </button>
-   <button class="card" onclick="quick('मुझे एक ऐप बनाने में स्टेप बाय स्टेप मदद करो')">
-    <div class="emoji">🚀</div>
-    <h3>Project Maker</h3>
-    <p>अपना प्रोजेक्ट चरण-दर-चरण बनाएं।</p>
-   </button>
-   <button class="card" onclick="quick('मुझे HTML CSS और JavaScript सिखाओ')">
-    <div class="emoji">💻</div>
-    <h3>Coding Help</h3>
-    <p>HTML, CSS और JavaScript सीखें।</p>
-   </button>
-   <button class="card" onclick="quick('मुझे अंग्रेजी से हिंदी अनुवाद में मदद करो')">
-    <div class="emoji">🌐</div>
-    <h3>Translator</h3>
-    <p>हिंदी और अंग्रेजी में सहायता लें।</p>
-   </button>
-   <button class="card" onclick="quick('मेरे लिए एक स्टडी टाइम टेबल बनाओ')">
-    <div class="emoji">📅</div>
-    <h3>Study Planner</h3>
-    <p>अपनी पढ़ाई का टाइम टेबल बनाएं।</p>
-   </button>
-   <button class="card" onclick="quick('मुझे कंप्यूटर के बारे में सिखाओ')">
-    <div class="emoji">🧠</div>
-    <h3>Learn Anything</h3>
-    <p>नए विषय और नई स्किल सीखें।</p>
-   </button>
+  <div id="chat">
+    <div class="message ai">
+      नमस्ते! मैं Help-Me-Ai हूँ।
+      आप मुझसे बोलकर या लिखकर सवाल पूछ सकते हैं।
+    </div>
   </div>
- </div>
 
- <div class="chat" id="chat">
-  <div id="messages"></div>
- </div>
-</main>
+  <div class="controls">
+    <input id="message" placeholder="अपना सवाल लिखें..." />
+    <button class="send" id="sendBtn">Send</button>
+  </div>
 
-<div class="composer">
- <form class="inputbox" id="form">
-  <textarea id="question" rows="1"
-   placeholder="यहाँ अपना सवाल लिखें..."></textarea>
-  <button class="send" type="submit">➤</button>
- </form>
- <div class="small">Help-Me-Ai • आपका स्मार्ट स्टडी असिस्टेंट</div>
+  <button class="voice" id="voiceBtn">
+    🎙️ बोलकर सवाल पूछें
+  </button>
+
+  <div id="voiceStatus">
+    माइक्रोफोन शुरू करने के लिए बटन दबाएँ।
+  </div>
+
+  <button class="stop" id="stopBtn">
+    ⏹️ आवाज़ बंद करें
+  </button>
+
+  <div class="options">
+    <button id="speakBtn">🔊 जवाब सुनें</button>
+    <button id="clearBtn">🗑️ चैट साफ करें</button>
+  </div>
+
 </div>
+
+<footer>Help-Me-Ai | Smart Voice Assistant</footer>
 
 <script>
-const chat=document.getElementById('chat');
-const messages=document.getElementById('messages');
-const welcome=document.getElementById('welcome');
-const cards=document.getElementById('cards');
-const question=document.getElementById('question');
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+const voiceStatus = document.getElementById("voiceStatus");
 
-function openMenu(){
- document.getElementById('sidebar').classList.add('open');
+const voiceBtn = document.getElementById("voiceBtn");
+const sendBtn = document.getElementById("sendBtn");
+const stopBtn = document.getElementById("stopBtn");
+const speakBtn = document.getElementById("speakBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+let lastReply = "";
+let recognition = null;
+let isListening = false;
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
-function closeMenu(){
- document.getElementById('sidebar').classList.remove('open');
+
+async function checkServer() {
+  try {
+    const response = await fetch("/api/status");
+    const data = await response.json();
+
+    statusText.textContent =
+      data.server === "online" && data.aiConfigured
+      ? "🟢 Server Online | AI Ready"
+      : "🟡 Server Online | AI Not Configured";
+
+  } catch (error) {
+    statusText.textContent = "🔴 Server Connection Error";
+  }
 }
-function newChat(){
- messages.innerHTML='';
- chat.classList.remove('show');
- welcome.style.display='block';
- cards.style.display='block';
- question.value='';
- closeMenu();
+
+async function sendMessage(text) {
+  const message = (text || input.value).trim();
+
+  if (!message) return;
+
+  input.value = "";
+  addMessage(message, "user");
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Wait...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI जवाब नहीं दे पाया।");
+    }
+
+    lastReply = data.reply;
+    addMessage(lastReply, "ai");
+    speak(lastReply);
+
+  } catch (error) {
+    addMessage("Error: " + error.message, "ai");
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send";
+  }
 }
-function addMessage(text,type){
- const row=document.createElement('div');
- row.className='message '+type;
- const bubble=document.createElement('div');
- bubble.className='bubble';
- bubble.textContent=text;
- row.appendChild(bubble);
- messages.appendChild(row);
- row.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function quick(text){
- question.value=text;
- sendQuestion();
- closeMenu();
-}
-function sendQuestion(){
- const q=question.value.trim();
- if(!q)return;
- welcome.style.display='none';
- cards.style.display='none';
- chat.classList.add('show');
- addMessage(q,'user');
- question.value='';
- setTimeout(()=>{
-  addMessage(getDemoAnswer(q),'ai');
- },400);
-}
-function getDemoAnswer(q){
- const s=q.toLowerCase();
 
- if(s.includes('html'))
- return 'HTML वेबसाइट का ढांचा बनाने की भाषा है। इसमें Heading, Paragraph, Image और Button जैसे Elements होते हैं।\\n\\nयह अभी डेमो जवाब है। असली AI के लिए सर्वर कनेक्शन जोड़ना बाकी है।';
+sendBtn.addEventListener("click", () => sendMessage());
 
- if(s.includes('css'))
- return 'CSS वेबसाइट को सुंदर बनाने के लिए इस्तेमाल होती है। इससे रंग, डिजाइन, आकार और लेआउट बदल सकते हैं।\\n\\nयह अभी डेमो जवाब है।';
-
- if(s.includes('javascript'))
- return 'JavaScript वेबसाइट को इंटरैक्टिव बनाती है। जैसे बटन क्लिक करना, फॉर्म भरना और चैट चलाना।\\n\\nयह अभी डेमो जवाब है।';
-
- if(s.includes('पढ़ाई')||s.includes('study'))
- return 'बिल्कुल! पढ़ाई शुरू करने के लिए पहले विषय चुनें। फिर उसे छोटे-छोटे भागों में सीखें और हर भाग के बाद अभ्यास करें।\\n\\nयह अभी डेमो जवाब है।';
-
- if(s.includes('प्रोजेक्ट')||s.includes('ऐप'))
- return 'प्रोजेक्ट बनाने के लिए पहले उसका आइडिया तय करें। फिर डिजाइन, फीचर, कोडिंग और टेस्टिंग करें।\\n\\nयह अभी डेमो जवाब है।';
-
- if(s.includes('अनुवाद'))
- return 'जिस वाक्य का अनुवाद चाहिए, उसे लिखें। अभी यह डेमो मोड है।';
-
- return 'नमस्ते! आपका सवाल मिल गया। 😊\\n\\nHelp-Me-Ai का इंटरफेस तैयार है। अभी यह डेमो मोड में है। असली AI जवाब पाने के लिए हमें सुरक्षित AI सर्वर और API कनेक्शन जोड़ना होगा।';
-}
-document.getElementById('form').addEventListener('submit',function(e){
- e.preventDefault();
- sendQuestion();
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
 });
-function changeLanguage(){
- const lang=document.getElementById('language').value;
- question.placeholder=lang==='en'?'Type your question here...':'यहाँ अपना सवाल लिखें...';
+
+// AI Voice Reply
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    voiceStatus.textContent = "Voice output उपलब्ध नहीं है।";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "hi-IN";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  utterance.onstart = () => {
+    voiceStatus.textContent = "🔊 AI बोल रहा है...";
+  };
+
+  utterance.onend = () => {
+    voiceStatus.textContent = "AI का जवाब पूरा हुआ।";
+  };
+
+  utterance.onerror = () => {
+    voiceStatus.textContent = "आवाज़ चलाने में समस्या हुई।";
+  };
+
+  speechSynthesis.speak(utterance);
 }
+
+// Microphone
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isListening = true;
+    voiceBtn.textContent = "🎙️ सुन रहा हूँ...";
+    voiceStatus.textContent = "अब अपना सवाल बोलिए।";
+  };
+
+  recognition.onresult = event => {
+    const transcript =
+      event.results[0][0].transcript;
+
+    input.value = transcript;
+    voiceStatus.textContent = "आपने कहा: " + transcript;
+
+    sendMessage(transcript);
+  };
+
+  recognition.onerror = event => {
+    voiceStatus.textContent =
+      "Microphone Error: " + event.error;
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    voiceBtn.textContent = "🎙️ बोलकर सवाल पूछें";
+  };
+
+} else {
+  voiceBtn.disabled = true;
+  voiceBtn.textContent = "Voice समर्थित नहीं है";
+  voiceStatus.textContent =
+    "कृपया Chrome ब्राउज़र में खोलें।";
+}
+
+voiceBtn.addEventListener("click", () => {
+  if (!recognition) return;
+
+  if (isListening) {
+    recognition.stop();
+    return;
+  }
+
+  speechSynthesis?.cancel();
+
+  try {
+    recognition.start();
+  } catch (error) {
+    voiceStatus.textContent =
+      "माइक्रोफोन शुरू नहीं हुआ। दोबारा प्रयास करें।";
+  }
+});
+
+stopBtn.addEventListener("click", () => {
+  if (recognition && isListening) {
+    recognition.stop();
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  voiceStatus.textContent = "आवाज़ बंद कर दी गई।";
+});
+
+speakBtn.addEventListener("click", () => {
+  if (lastReply) {
+    speak(lastReply);
+  } else {
+    voiceStatus.textContent = "पहले AI से सवाल पूछें।";
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  chat.replaceChildren();
+  lastReply = "";
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+});
+
+checkServer();
 </script>
+
 </body>
 </html>
