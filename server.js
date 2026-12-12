@@ -1,87 +1,89 @@
-
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
-const OpenAI = require("openai");
+require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json({ limit: "1mb" }));
-app.use(express.static(__dirname));
+app.use(express.json());
 
-const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    })
-  : null;
-
-// Home page
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+// हेल्थ चेक राउट ("Server Online | AI Ready" के लिए)
+app.get("/health", (req, res) => {
+  res.json({ status: "Server Online | AI Ready" });
 });
 
-// Server status
-app.get("/api/status", (req, res) => {
-  res.json({
-    app: "Help-Me-Ai",
-    server: "online",
-    aiConfigured: Boolean(client),
-    voiceSupported: true
-  });
-});
-
-// AI Chat API
+// चैट राउट
 app.post("/api/chat", async (req, res) => {
   try {
-    const message = req.body?.message;
+    const { message } = req.body;
 
-    if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({
-        error: "कृपया अपना सवाल लिखें।"
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "कृपया कोई सवाल लिखें या बोलें।" });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.error("ERROR: GEMINI_API_KEY Environment Variable सेट नहीं है।");
+      return res.status(500).json({
+        error: "सर्वर पर GEMINI_API_KEY सेट नहीं है। Render Environment चेक करें।",
       });
     }
 
-    if (message.length > 10000) {
-      return res.status(400).json({
-        error: "आपका संदेश बहुत लंबा है।"
-      });
-    }
+    // Gemini REST API कॉल
+    const model = "gemini-2.5-flash";
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-    if (!client) {
-      return res.status(503).json({
-        error: "AI API Key सेट नहीं है।"
-      });
-    }
-
-    const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.5",
-      instructions:
-        "You are Help-Me-Ai, a helpful educational assistant. Answer clearly in the user's language.",
-      input: message.trim()
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [
+            {
+              text: "आप 'Help-Me-Ai' हैं। यूज़र जिस भाषा या शैली में बात करे (हिंदी, Hinglish या इंग्लिश), उसी में विनम्र और मददगार जवाब दें।",
+            },
+          ],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: message.trim() }],
+          },
+        ],
+      }),
     });
 
-    const reply = response.output_text;
+    const data = await response.json();
 
-    if (!reply) {
-      return res.status(500).json({
-        error: "AI से खाली जवाब मिला।"
+    if (!response.ok) {
+      // असली एरर Render Logs में प्रिंट करें
+      console.error("Gemini API Error Status:", response.status);
+      console.error("Gemini API Error Details:", JSON.stringify(data, null, 2));
+
+      return res.status(response.status).json({
+        error:
+          data?.error?.message ||
+          `AI API से एरर आया (Status ${response.status})। Render Logs देखें।`,
       });
     }
 
-    res.json({ reply });
+    const replyText =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "माफ़ कीजिए, कोई जवाब नहीं मिल पाया।";
 
-  } catch (error) {
-    console.error("AI Error:", error);
-
-    res.status(500).json({
-      error: "AI जवाब नहीं दे पाया। Render Logs देखें।"
+    return res.json({ reply: replyText });
+  } catch (err) {
+    // नेटवर्क या अनपेक्षित एरर Render Logs में देखें
+    console.error("Unexpected Server Error:", err);
+    return res.status(500).json({
+      error: "AI जवाब नहीं दे पाया। Render Logs देखें।",
     });
   }
 });
 
-// Start server
 app.listen(PORT, () => {
-  console.log("Help-Me-Ai running on port " + PORT);
+  console.log(`Server running on port ${PORT}`);
 });
