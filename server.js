@@ -65,10 +65,17 @@ app.post("/api/chat", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Gemini AI Error:", error);
+    // असली Error Logs में दिखाएँ
+    console.error("GEMINI ERROR DETAILS:", {
+      name: error.name,
+      message: error.message,
+      status: error.status,
+      stack: error.stack
+    });
 
     res.status(500).json({
-      error: "Gemini AI जवाब नहीं दे पाया। Render Logs देखें।"
+      error: "Gemini AI जवाब नहीं दे पाया।",
+      details: error.message || "Unknown error"
     });
   }
 });
