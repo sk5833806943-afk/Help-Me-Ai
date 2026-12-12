@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10172a">
+<meta name="theme-color" content="#11152f">
 <title>Help-Me-Ai</title>
 
 <style>
@@ -13,17 +13,27 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #0b1020;
   color: white;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 15%, #343b91 0, transparent 35%),
+    radial-gradient(circle at 90% 80%, #572c91 0, transparent 35%),
+    linear-gradient(135deg, #080d22, #17183e, #241344);
 }
 
 header {
   text-align: center;
   padding: 20px;
-  background: #17233c;
+  background: rgba(15, 22, 57, .85);
+  border-bottom: 1px solid #6475ff55;
 }
 
-header h1 { color: #52c8ff; margin: 5px; }
+header h1 {
+  color: #76ddff;
+  margin: 5px;
+  font-size: 28px;
+  text-shadow: 0 0 15px #388dff;
+}
 
 #status {
   color: #9ee6b0;
@@ -37,32 +47,55 @@ header h1 { color: #52c8ff; margin: 5px; }
   padding: 15px;
 }
 
+.robot {
+  text-align: center;
+  padding: 18px 0 8px;
+}
+
+.robot img {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px #6c8dff);
+}
+
+.robot p {
+  color: #b9caff;
+  margin: 5px;
+  font-size: 14px;
+}
+
 #chat {
-  height: 52vh;
-  min-height: 280px;
+  height: 42vh;
+  min-height: 260px;
   overflow-y: auto;
   padding: 15px;
-  background: #131c31;
-  border-radius: 15px;
+  background: rgba(14, 22, 52, .78);
+  border: 1px solid #6575d855;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px #0005;
 }
 
 .message {
   padding: 13px;
   margin: 10px 0;
-  border-radius: 12px;
+  border-radius: 15px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .user {
-  background: #17538c;
+  background: linear-gradient(135deg, #1767b5, #5146a9);
   margin-left: 25px;
+  border-bottom-right-radius: 4px;
 }
 
 .ai {
-  background: #293650;
+  background: rgba(54, 66, 112, .9);
   margin-right: 25px;
+  border: 1px solid #8195ff44;
+  border-bottom-left-radius: 4px;
 }
 
 .controls {
@@ -71,42 +104,53 @@ header h1 { color: #52c8ff; margin: 5px; }
   margin-top: 15px;
 }
 
-input {
+input, select {
   min-width: 0;
   flex: 1;
   padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #405371;
-  background: #17243c;
+  border-radius: 13px;
+  border: 1px solid #6475c9;
+  background: #171f45;
   color: white;
   font-size: 16px;
 }
 
 button {
-  padding: 14px;
-  border: none;
-  border-radius: 10px;
+  padding: 13px 16px;
+  border: 1px solid #ffffff22;
+  border-radius: 13px;
   font-weight: bold;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 14px;
+  color: white;
+  transition: .2s;
 }
 
+button:active { transform: scale(.96); }
+
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
   cursor: not-allowed;
 }
 
-.send { background: #1689ef; color: white; }
+.send {
+  background: linear-gradient(135deg, #1689ef, #7457e8);
+  box-shadow: 0 4px 15px #397aff55;
+}
 
 .voice, .stop {
   width: 100%;
   margin-top: 12px;
-  padding: 16px;
-  color: white;
+  padding: 15px;
 }
 
-.voice { background: #00a878; }
-.stop { background: #bd3e50; }
+.voice {
+  background: linear-gradient(135deg, #00a878, #087cbb);
+}
+
+.stop {
+  background: linear-gradient(135deg, #bd3e50, #853b91);
+}
 
 .options {
   display: flex;
@@ -116,8 +160,25 @@ button:disabled {
 
 .options button {
   flex: 1;
-  background: #263957;
-  color: white;
+  background: linear-gradient(135deg, #34477c, #51418b);
+}
+
+.voice-settings {
+  margin-top: 14px;
+  padding: 13px;
+  background: #171f45cc;
+  border: 1px solid #6475c955;
+  border-radius: 14px;
+}
+
+.voice-settings label {
+  display: block;
+  margin-bottom: 8px;
+  color: #b9caff;
+}
+
+.voice-settings select {
+  width: 100%;
 }
 
 #voiceStatus {
@@ -131,7 +192,7 @@ button:disabled {
 footer {
   text-align: center;
   padding: 20px;
-  color: #8795aa;
+  color: #a1a9cc;
 }
 
 </style>
@@ -146,6 +207,14 @@ footer {
 
 <div class="container">
 
+  <div class="robot">
+    <img
+      src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=HelpMeAI"
+      alt="AI Robot"
+    >
+    <p>आपका स्मार्ट AI असिस्टेंट</p>
+  </div>
+
   <div id="chat">
     <div class="message ai">
       नमस्ते! मैं Help-Me-Ai हूँ।
@@ -155,12 +224,20 @@ footer {
 
   <div class="controls">
     <input id="message" placeholder="अपना सवाल लिखें..." autocomplete="off">
-    <button class="send" id="sendBtn">Send</button>
+    <button class="send" id="sendBtn">➤ Send</button>
   </div>
 
   <button class="voice" id="voiceBtn">
     🎙️ बोलकर सवाल पूछें
   </button>
+
+  <div class="voice-settings">
+    <label for="voiceChoice">🔊 AI की आवाज़ चुनें</label>
+    <select id="voiceChoice">
+      <option value="female">लड़की की आवाज़</option>
+      <option value="male">लड़के की आवाज़</option>
+    </select>
+  </div>
 
   <div id="voiceStatus">
     माइक्रोफोन शुरू करने के लिए बटन दबाएँ।
@@ -190,6 +267,7 @@ const sendBtn = document.getElementById("sendBtn");
 const stopBtn = document.getElementById("stopBtn");
 const speakBtn = document.getElementById("speakBtn");
 const clearBtn = document.getElementById("clearBtn");
+const voiceChoice = document.getElementById("voiceChoice");
 
 let lastReply = "";
 let recognition = null;
@@ -208,9 +286,7 @@ async function checkServer() {
     const response = await fetch("/api/status");
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error("Server status error");
-    }
+    if (!response.ok) throw new Error("Server status error");
 
     statusText.textContent =
       data.server === "online" && data.aiConfigured
@@ -224,7 +300,6 @@ async function checkServer() {
 
 async function sendMessage(text) {
   const message = (text || input.value).trim();
-
   if (!message) return;
 
   input.value = "";
@@ -236,22 +311,17 @@ async function sendMessage(text) {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      const detail = data.details || data.error || "Unknown server error";
-      throw new Error(detail);
+      throw new Error(data.details || data.error || "Server error");
     }
 
-    if (!data.reply) {
-      throw new Error("Gemini से खाली जवाब मिला।");
-    }
+    if (!data.reply) throw new Error("Gemini से खाली जवाब मिला।");
 
     lastReply = data.reply;
     addMessage(lastReply, "ai");
@@ -259,17 +329,12 @@ async function sendMessage(text) {
 
   } catch (error) {
     console.error("Chat Error:", error);
-
-    addMessage(
-      "❌ Error: " + error.message,
-      "ai"
-    );
-
+    addMessage("❌ Error: " + error.message, "ai");
     voiceStatus.textContent = "AI जवाब नहीं दे पाया।";
 
   } finally {
     sendBtn.disabled = false;
-    sendBtn.textContent = "Send";
+    sendBtn.textContent = "➤ Send";
   }
 }
 
@@ -279,7 +344,7 @@ input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
 
-// AI Voice Reply
+// चुनी हुई आवाज़ में AI जवाब
 function speak(text) {
   if (!("speechSynthesis" in window)) {
     voiceStatus.textContent = "Voice output उपलब्ध नहीं है।";
@@ -291,7 +356,18 @@ function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "hi-IN";
   utterance.rate = 1;
-  utterance.pitch = 1;
+  utterance.pitch = voiceChoice.value === "female" ? 1.2 : 0.85;
+
+  const voices = speechSynthesis.getVoices();
+  const hindiVoices = voices.filter(v =>
+    v.lang.toLowerCase().startsWith("hi")
+  );
+
+  if (hindiVoices.length) {
+    utterance.voice = voiceChoice.value === "female"
+      ? hindiVoices[hindiVoices.length - 1]
+      : hindiVoices[0];
+  }
 
   utterance.onstart = () => {
     voiceStatus.textContent = "🔊 AI बोल रहा है...";
@@ -308,6 +384,10 @@ function speak(text) {
   speechSynthesis.speak(utterance);
 }
 
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+
 // Microphone
 const SpeechRecognition =
   window.SpeechRecognition ||
@@ -315,7 +395,6 @@ const SpeechRecognition =
 
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
-
   recognition.lang = "hi-IN";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -328,16 +407,13 @@ if (SpeechRecognition) {
 
   recognition.onresult = event => {
     const transcript = event.results[0][0].transcript;
-
     input.value = transcript;
     voiceStatus.textContent = "आपने कहा: " + transcript;
-
     sendMessage(transcript);
   };
 
   recognition.onerror = event => {
-    voiceStatus.textContent =
-      "Microphone Error: " + event.error;
+    voiceStatus.textContent = "Microphone Error: " + event.error;
   };
 
   recognition.onend = () => {
@@ -348,8 +424,7 @@ if (SpeechRecognition) {
 } else {
   voiceBtn.disabled = true;
   voiceBtn.textContent = "Voice समर्थित नहीं है";
-  voiceStatus.textContent =
-    "कृपया Chrome ब्राउज़र में खोलें।";
+  voiceStatus.textContent = "कृपया Chrome ब्राउज़र में खोलें।";
 }
 
 voiceBtn.addEventListener("click", () => {
@@ -360,45 +435,31 @@ voiceBtn.addEventListener("click", () => {
     return;
   }
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
 
   try {
     recognition.start();
   } catch (error) {
-    voiceStatus.textContent =
-      "माइक्रोफोन शुरू नहीं हुआ। दोबारा प्रयास करें।";
+    voiceStatus.textContent = "माइक्रोफोन शुरू नहीं हुआ। दोबारा प्रयास करें।";
   }
 });
 
 stopBtn.addEventListener("click", () => {
-  if (recognition && isListening) {
-    recognition.stop();
-  }
-
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
-
+  if (recognition && isListening) recognition.stop();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   voiceStatus.textContent = "आवाज़ बंद कर दी गई।";
 });
 
 speakBtn.addEventListener("click", () => {
-  if (lastReply) {
-    speak(lastReply);
-  } else {
-    voiceStatus.textContent = "पहले AI से सवाल पूछें।";
-  }
+  if (lastReply) speak(lastReply);
+  else voiceStatus.textContent = "पहले AI से सवाल पूछें।";
 });
 
 clearBtn.addEventListener("click", () => {
   chat.replaceChildren();
   lastReply = "";
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
 
   addMessage("चैट साफ हो गई। नया सवाल पूछिए।", "ai");
 });
