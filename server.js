@@ -76,7 +76,7 @@ app.post("/api/chat", async (req, res) => {
     console.error("AI Error:", error);
 
     res.status(500).json({
-      error: "AI जवाब नहीं दे पाया। कृपया Render Logs देखें।"
+      error: "AI जवाब नहीं दे पाया। Render Logs देखें।"
     });
   }
 });
